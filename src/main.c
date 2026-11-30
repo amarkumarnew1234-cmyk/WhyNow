@@ -927,6 +927,82 @@ static void delete_saved_session_interactive(
     }
 }
 
+static void clear_saved_history_interactive(
+    const StorageConfig *storage_config
+)
+{
+    Session sessions[20];
+    size_t loaded_count = 0;
+    char confirmation[32];
+    StorageStatus status;
+
+    if (storage_config == NULL) {
+        return;
+    }
+
+    status = load_sessions(
+        storage_config,
+        sessions,
+        20,
+        &loaded_count
+    );
+
+    if (status != STORAGE_SUCCESS) {
+        printf(
+            "\nUnable to load session history: %s\n",
+            storage_status_to_string(status)
+        );
+        return;
+    }
+
+    if (loaded_count == 0) {
+        printf(
+            "\nSession history is already empty.\n"
+        );
+        return;
+    }
+
+    printf(
+        "\nWARNING: This will permanently delete "
+        "all %lu saved session(s).\n",
+        (unsigned long)loaded_count
+    );
+
+    printf(
+        "This action cannot be undone from WhyNow.\n"
+    );
+
+    read_line(
+        "Type CLEAR ALL to confirm: ",
+        confirmation,
+        sizeof(confirmation)
+    );
+
+    if (strcmp(confirmation, "CLEAR ALL") != 0) {
+        printf(
+            "\nClear history cancelled. "
+            "No session data was changed.\n"
+        );
+        return;
+    }
+
+    status = clear_session_history(
+        storage_config
+    );
+
+    if (status == STORAGE_SUCCESS) {
+        printf(
+            "\nAll saved session history "
+            "was cleared successfully.\n"
+        );
+    } else {
+        printf(
+            "\nUnable to clear session history: %s\n",
+            storage_status_to_string(status)
+        );
+    }
+}
+
 static void manage_session_history(
     const StorageConfig *storage_config
 )
@@ -944,6 +1020,7 @@ static void manage_session_history(
         );
 
         printf("1. Delete Individual Session\n");
+        printf("2. Clear All History\n");
         printf("0. Back\n");
 
         choice = read_integer(
@@ -957,6 +1034,12 @@ static void manage_session_history(
                 );
                 break;
 
+            case 2:
+                clear_saved_history_interactive(
+                    storage_config
+                );
+                break;
+
             case 0:
                 managing = 0;
                 break;
@@ -964,7 +1047,7 @@ static void manage_session_history(
             default:
                 printf(
                     "\nInvalid choice. "
-                    "Please select 0-1.\n"
+                    "Please select 0-2.\n"
                 );
         }
     }
