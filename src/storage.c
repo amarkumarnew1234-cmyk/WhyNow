@@ -1,4 +1,6 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include "storage.h"
 
@@ -148,6 +150,142 @@ StorageStatus load_sessions(
     return STORAGE_SUCCESS;
 }
 
+StorageStatus delete_session(
+    const StorageConfig *config,
+    int session_id
+)
+{
+    FILE *source_file;
+    FILE *temporary_file;
+    Session session;
+    int found = 0;
+    char *temporary_path;
+    size_t temporary_path_length;
+
+    if (config == NULL ||
+        config->file_path == NULL ||
+        session_id <= 0) {
+        return STORAGE_ERROR_INVALID_ARGUMENT;
+    }
+
+    source_file = fopen(
+        config->file_path,
+        "rb"
+    );
+
+    if (source_file == NULL) {
+        return STORAGE_ERROR_OPEN_FILE;
+    }
+
+    temporary_path_length =
+        strlen(config->file_path) +
+        strlen(".tmp") +
+        1;
+
+    temporary_path = malloc(
+        temporary_path_length
+    );
+
+    if (temporary_path == NULL) {
+        fclose(source_file);
+        return STORAGE_ERROR_WRITE;
+    }
+
+    snprintf(
+        temporary_path,
+        temporary_path_length,
+        "%s.tmp",
+        config->file_path
+    );
+
+    temporary_file = fopen(
+        temporary_path,
+        "wb"
+    );
+
+    if (temporary_file == NULL) {
+        free(temporary_path);
+        fclose(source_file);
+        return STORAGE_ERROR_OPEN_FILE;
+    }
+
+    while (
+        fread(
+            &session,
+            sizeof(Session),
+            1,
+            source_file
+        ) == 1
+    ) {
+        if (session.session_id == session_id) {
+            found = 1;
+            continue;
+        }
+
+        if (
+            fwrite(
+                &session,
+                sizeof(Session),
+                1,
+                temporary_file
+            ) != 1
+        ) {
+            fclose(temporary_file);
+            fclose(source_file);
+            remove(temporary_path);
+            free(temporary_path);
+            return STORAGE_ERROR_WRITE;
+        }
+    }
+
+    if (ferror(source_file)) {
+        fclose(temporary_file);
+        fclose(source_file);
+        remove(temporary_path);
+        free(temporary_path);
+        return STORAGE_ERROR_READ;
+    }
+
+    if (fclose(source_file) != 0) {
+        fclose(temporary_file);
+        remove(temporary_path);
+        free(temporary_path);
+        return STORAGE_ERROR_READ;
+    }
+
+    if (fclose(temporary_file) != 0) {
+        remove(temporary_path);
+        free(temporary_path);
+        return STORAGE_ERROR_WRITE;
+    }
+
+    if (!found) {
+        remove(temporary_path);
+        free(temporary_path);
+        return STORAGE_ERROR_NOT_FOUND;
+    }
+
+    if (remove(config->file_path) != 0) {
+        remove(temporary_path);
+        free(temporary_path);
+        return STORAGE_ERROR_WRITE;
+    }
+
+    if (
+        rename(
+            temporary_path,
+            config->file_path
+        ) != 0
+    ) {
+        free(temporary_path);
+        return STORAGE_ERROR_WRITE;
+    }
+
+    free(temporary_path);
+
+    return STORAGE_SUCCESS;
+}
+
 const char *storage_status_to_string(
     StorageStatus status
 )
@@ -170,6 +308,9 @@ const char *storage_status_to_string(
 
         case STORAGE_ERROR_CAPACITY:
             return "Storage capacity reached";
+
+        case STORAGE_ERROR_NOT_FOUND:
+            return "Session not found";
 
         default:
             return "Unknown storage error";

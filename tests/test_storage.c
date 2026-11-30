@@ -42,6 +42,8 @@ int main(void)
     size_t limited_count = 0;
 
     StorageStatus status;
+    int deleted_session_found = 0;
+    size_t index;
 
     printf(
         "====================================\n"
@@ -95,6 +97,7 @@ int main(void)
         "Prepare DAA",
         sizeof(first_session.goal) - 1
     );
+
     first_session.goal[
         sizeof(first_session.goal) - 1
     ] = '\0';
@@ -121,6 +124,7 @@ int main(void)
         "Complete DevOps project",
         sizeof(second_session.goal) - 1
     );
+
     second_session.goal[
         sizeof(second_session.goal) - 1
     ] = '\0';
@@ -235,6 +239,79 @@ int main(void)
             "Success"
         ) == 0,
         "storage success status has readable text"
+    );
+
+    status = delete_session(
+        &config,
+        102
+    );
+
+    check_test(
+        status == STORAGE_SUCCESS,
+        "existing session deletes successfully"
+    );
+
+    loaded_count = 0;
+
+    status = load_sessions(
+        &config,
+        loaded_sessions,
+        4,
+        &loaded_count
+    );
+
+    check_test(
+        status == STORAGE_SUCCESS,
+        "storage remains readable after deletion"
+    );
+
+    check_test(
+        loaded_count == 1,
+        "one session remains after deletion"
+    );
+
+    check_test(
+        loaded_sessions[0].session_id == 101,
+        "remaining session is preserved after deletion"
+    );
+
+    deleted_session_found = 0;
+
+    for (index = 0; index < loaded_count; index++) {
+        if (loaded_sessions[index].session_id == 102) {
+            deleted_session_found = 1;
+        }
+    }
+
+    check_test(
+        deleted_session_found == 0,
+        "deleted session is absent from storage"
+    );
+
+    check_test(
+        delete_session(
+            &config,
+            999
+        ) == STORAGE_ERROR_NOT_FOUND,
+        "delete reports missing session ID"
+    );
+
+    check_test(
+        delete_session(
+            &config,
+            0
+        ) == STORAGE_ERROR_INVALID_ARGUMENT,
+        "delete rejects invalid session ID"
+    );
+
+    check_test(
+        strcmp(
+            storage_status_to_string(
+                STORAGE_ERROR_NOT_FOUND
+            ),
+            "Session not found"
+        ) == 0,
+        "not-found status has readable text"
     );
 
     remove(test_file);

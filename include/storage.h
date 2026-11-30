@@ -13,7 +13,8 @@ typedef enum {
     STORAGE_ERROR_OPEN_FILE,
     STORAGE_ERROR_WRITE,
     STORAGE_ERROR_READ,
-    STORAGE_ERROR_CAPACITY
+    STORAGE_ERROR_CAPACITY,
+    STORAGE_ERROR_NOT_FOUND
 } StorageStatus;
 
 typedef struct {
@@ -38,6 +39,11 @@ StorageStatus load_sessions(
     Session *sessions,
     size_t capacity,
     size_t *loaded_count
+);
+
+StorageStatus delete_session(
+    const StorageConfig *config,
+    int session_id
 );
 
 const char *storage_status_to_string(
