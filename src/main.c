@@ -761,6 +761,215 @@ static void display_session_history(
     );
 }
 
+static int find_highest_session_id(
+    const Session *sessions,
+    size_t session_count
+)
+{
+    size_t index;
+    int highest_id = 0;
+
+    if (sessions == NULL) {
+        return 0;
+    }
+
+    for (index = 0; index < session_count; index++) {
+        if (sessions[index].session_id > highest_id) {
+            highest_id = sessions[index].session_id;
+        }
+    }
+
+    return highest_id;
+}
+
+static void delete_saved_session_interactive(
+    const StorageConfig *storage_config
+)
+{
+    Session sessions[20];
+    size_t loaded_count = 0;
+    size_t index;
+    int session_id;
+    int found = 0;
+    char confirmation[16];
+    StorageStatus status;
+
+    if (storage_config == NULL) {
+        return;
+    }
+
+    status = load_sessions(
+        storage_config,
+        sessions,
+        20,
+        &loaded_count
+    );
+
+    if (status != STORAGE_SUCCESS) {
+        printf(
+            "\nUnable to load session history: %s\n",
+            storage_status_to_string(status)
+        );
+        return;
+    }
+
+    if (loaded_count == 0) {
+        printf(
+            "\nNo saved sessions are available to delete.\n"
+        );
+        return;
+    }
+
+    printf(
+        "\n========== SAVED SESSIONS ==========\n"
+    );
+
+    for (index = 0; index < loaded_count; index++) {
+        printf(
+            "Session ID: %d | Intent: %s | Goal: %s\n",
+            sessions[index].session_id,
+            intent_to_string(
+                sessions[index].original_intent
+            ),
+            sessions[index].original_intent ==
+                INTENT_NO_PURPOSE
+                ? "N/A"
+                : sessions[index].goal
+        );
+    }
+
+    printf(
+        "====================================\n"
+    );
+
+    session_id = read_integer(
+        "Enter Session ID to delete: "
+    );
+
+    for (index = 0; index < loaded_count; index++) {
+        if (sessions[index].session_id == session_id) {
+            const Session *session = &sessions[index];
+
+            found = 1;
+
+            printf(
+                "\nSelected Session\n"
+                "------------------------------\n"
+            );
+
+            printf(
+                "Session ID : %d\n",
+                session->session_id
+            );
+
+            printf(
+                "Intent     : %s\n",
+                intent_to_string(
+                    session->original_intent
+                )
+            );
+
+            printf(
+                "Goal       : %s\n",
+                session->original_intent ==
+                    INTENT_NO_PURPOSE
+                    ? "N/A"
+                    : session->goal
+            );
+
+            printf(
+                "Activities : %d\n",
+                session->activity_count
+            );
+
+            break;
+        }
+    }
+
+    if (!found) {
+        printf(
+            "\nSession ID %d was not found.\n",
+            session_id
+        );
+        return;
+    }
+
+    read_line(
+        "Delete this session permanently? "
+        "Type YES to confirm: ",
+        confirmation,
+        sizeof(confirmation)
+    );
+
+    if (strcmp(confirmation, "YES") != 0) {
+        printf(
+            "\nDeletion cancelled. "
+            "No session data was changed.\n"
+        );
+        return;
+    }
+
+    status = delete_session(
+        storage_config,
+        session_id
+    );
+
+    if (status == STORAGE_SUCCESS) {
+        printf(
+            "\nSession %d deleted successfully.\n",
+            session_id
+        );
+    } else {
+        printf(
+            "\nUnable to delete session: %s\n",
+            storage_status_to_string(status)
+        );
+    }
+}
+
+static void manage_session_history(
+    const StorageConfig *storage_config
+)
+{
+    int choice;
+    int managing = 1;
+
+    if (storage_config == NULL) {
+        return;
+    }
+
+    while (managing) {
+        printf(
+            "\n========== MANAGE HISTORY ==========\n"
+        );
+
+        printf("1. Delete Individual Session\n");
+        printf("0. Back\n");
+
+        choice = read_integer(
+            "Enter choice: "
+        );
+
+        switch (choice) {
+            case 1:
+                delete_saved_session_interactive(
+                    storage_config
+                );
+                break;
+
+            case 0:
+                managing = 0;
+                break;
+
+            default:
+                printf(
+                    "\nInvalid choice. "
+                    "Please select 0-1.\n"
+                );
+        }
+    }
+}
+
 static void display_behaviour_insights(
     const Session *session
 )
@@ -1047,7 +1256,8 @@ static void display_main_menu(void)
     printf("5. View Session History\n");
     printf("6. View Behaviour Insights\n");
     printf("7. View Historical Report\n");
-    printf("8. About & Privacy\n");
+    printf("8. Manage History\n");
+    printf("9. About & Privacy\n");
     printf("0. Exit\n");
 }
 
@@ -1090,9 +1300,10 @@ int main(void)
     if (storage_status == STORAGE_SUCCESS &&
         saved_session_count > 0) {
         next_session_id =
-            saved_sessions[
-                saved_session_count - 1
-            ].session_id + 1;
+            find_highest_session_id(
+                saved_sessions,
+                saved_session_count
+            ) + 1;
     }
 
     initialize_session(
@@ -1165,6 +1376,12 @@ int main(void)
                 break;
 
             case 8:
+                manage_session_history(
+                    &storage_config
+                );
+                break;
+
+            case 9:
                 printf(
                     "\nWhyNow records user-provided "
                     "session information for digital "
@@ -1198,7 +1415,7 @@ int main(void)
             default:
                 printf(
                     "\nInvalid menu choice. "
-                    "Please select 0-8.\n"
+                    "Please select 0-9.\n"
                 );
         }
     }
