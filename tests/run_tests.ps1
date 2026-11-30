@@ -158,7 +158,7 @@ try {
     Write-Host ""
     Write-Host "========================================"
     Write-Host "        ALL TEST SUITES PASSED"
-    Write-Host "        Total assertions: 139"
+    Write-Host "        Total assertions: 146"
     Write-Host "========================================"
 
     exit 0

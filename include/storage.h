@@ -46,6 +46,10 @@ StorageStatus delete_session(
     int session_id
 );
 
+StorageStatus clear_session_history(
+    const StorageConfig *config
+);
+
 const char *storage_status_to_string(
     StorageStatus status
 );

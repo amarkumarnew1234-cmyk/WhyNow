@@ -314,6 +314,60 @@ int main(void)
         "not-found status has readable text"
     );
 
+    status = clear_session_history(
+        &config
+    );
+
+    check_test(
+        status == STORAGE_SUCCESS,
+        "session history clears successfully"
+    );
+
+    check_test(
+        storage_file_exists(&config) == 1,
+        "storage file remains after history clear"
+    );
+
+    loaded_count = 99;
+
+    status = load_sessions(
+        &config,
+        loaded_sessions,
+        4,
+        &loaded_count
+    );
+
+    check_test(
+        status == STORAGE_SUCCESS,
+        "cleared storage remains readable"
+    );
+
+    check_test(
+        loaded_count == 0,
+        "cleared storage contains zero sessions"
+    );
+
+    check_test(
+        clear_session_history(
+            &config
+        ) == STORAGE_SUCCESS,
+        "clearing empty history succeeds"
+    );
+
+    check_test(
+        clear_session_history(
+            NULL
+        ) == STORAGE_ERROR_INVALID_ARGUMENT,
+        "clear rejects null storage config"
+    );
+
+    check_test(
+        clear_session_history(
+            &invalid_config
+        ) == STORAGE_ERROR_INVALID_ARGUMENT,
+        "clear rejects null file path"
+    );
+
     remove(test_file);
 
     printf(

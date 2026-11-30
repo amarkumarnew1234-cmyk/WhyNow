@@ -286,6 +286,33 @@ StorageStatus delete_session(
     return STORAGE_SUCCESS;
 }
 
+StorageStatus clear_session_history(
+    const StorageConfig *config
+)
+{
+    FILE *file;
+
+    if (config == NULL ||
+        config->file_path == NULL) {
+        return STORAGE_ERROR_INVALID_ARGUMENT;
+    }
+
+    file = fopen(
+        config->file_path,
+        "wb"
+    );
+
+    if (file == NULL) {
+        return STORAGE_ERROR_OPEN_FILE;
+    }
+
+    if (fclose(file) != 0) {
+        return STORAGE_ERROR_WRITE;
+    }
+
+    return STORAGE_SUCCESS;
+}
+
 const char *storage_status_to_string(
     StorageStatus status
 )
