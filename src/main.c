@@ -5,6 +5,7 @@
 #include "activity.h"
 #include "insights.h"
 #include "storage.h"
+#include "export.h"
 #include "report.h"
 
 static void clear_input_buffer(void)
@@ -1171,6 +1172,78 @@ static void restore_saved_history_interactive(
     }
 }
 
+static void export_saved_history_interactive(
+    const StorageConfig *storage_config
+)
+{
+    const char *export_path =
+        "data/session_history.txt";
+
+    Session sessions[20];
+    size_t loaded_count = 0;
+    StorageStatus storage_status;
+    ExportStatus export_status;
+
+    if (storage_config == NULL) {
+        return;
+    }
+
+    storage_status = load_sessions(
+        storage_config,
+        sessions,
+        20,
+        &loaded_count
+    );
+
+    if (storage_status != STORAGE_SUCCESS) {
+        printf(
+            "\nUnable to load session history: %s\n",
+            storage_status_to_string(
+                storage_status
+            )
+        );
+        return;
+    }
+
+    if (loaded_count == 0) {
+        printf(
+            "\nNo saved session history is "
+            "available to export.\n"
+        );
+        return;
+    }
+
+    export_status = export_sessions_to_text(
+        sessions,
+        loaded_count,
+        export_path
+    );
+
+    if (export_status == EXPORT_SUCCESS) {
+        printf(
+            "\nSession history exported "
+            "successfully.\n"
+        );
+
+        printf(
+            "Export file     : %s\n",
+            export_path
+        );
+
+        printf(
+            "Sessions exported: %lu\n",
+            (unsigned long)loaded_count
+        );
+    } else {
+        printf(
+            "\nUnable to export history: %s\n",
+            export_status_to_string(
+                export_status
+            )
+        );
+    }
+}
+
 static void manage_session_history(
     const StorageConfig *storage_config
 )
@@ -1191,6 +1264,7 @@ static void manage_session_history(
         printf("2. Clear All History\n");
         printf("3. Backup History\n");
         printf("4. Restore History\n");
+        printf("5. Export History\n");
         printf("0. Back\n");
 
         choice = read_integer(
@@ -1222,6 +1296,12 @@ static void manage_session_history(
                 );
                 break;
 
+            case 5:
+                export_saved_history_interactive(
+                    storage_config
+                );
+                break;
+
             case 0:
                 managing = 0;
                 break;
@@ -1229,7 +1309,7 @@ static void manage_session_history(
             default:
                 printf(
                     "\nInvalid choice. "
-                    "Please select 0-4.\n"
+                    "Please select 0-5.\n"
                 );
         }
     }
