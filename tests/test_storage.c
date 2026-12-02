@@ -30,6 +30,9 @@ int main(void)
     const char *test_file =
         "test_sessions_storage.dat";
 
+    const char *backup_file =
+        "test_sessions_backup.dat";
+
     StorageConfig config;
     StorageConfig invalid_config;
 
@@ -52,6 +55,7 @@ int main(void)
     );
 
     remove(test_file);
+    remove(backup_file);
 
     initialize_storage_config(&config);
 
@@ -314,6 +318,69 @@ int main(void)
         "not-found status has readable text"
     );
 
+    status = backup_session_history(
+        &config,
+        backup_file
+    );
+
+    check_test(
+        status == STORAGE_SUCCESS,
+        "session history backup succeeds"
+    );
+
+    {
+        StorageConfig backup_config;
+        Session backup_sessions[4];
+        size_t backup_count = 0;
+
+        backup_config.file_path = backup_file;
+
+        check_test(
+            storage_file_exists(
+                &backup_config
+            ) == 1,
+            "backup file is created"
+        );
+
+        status = load_sessions(
+            &backup_config,
+            backup_sessions,
+            4,
+            &backup_count
+        );
+
+        check_test(
+            status == STORAGE_SUCCESS,
+            "backup file loads successfully"
+        );
+
+        check_test(
+            backup_count == 1,
+            "backup preserves session count"
+        );
+
+        check_test(
+            backup_sessions[0].session_id == 101,
+            "backup preserves session data"
+        );
+    }
+
+    check_test(
+        backup_session_history(
+            NULL,
+            backup_file
+        ) == STORAGE_ERROR_INVALID_ARGUMENT,
+        "backup rejects null storage config"
+    );
+
+    check_test(
+        backup_session_history(
+            &config,
+            ""
+        ) == STORAGE_ERROR_INVALID_ARGUMENT,
+        "backup rejects empty backup path"
+    );
+
     status = clear_session_history(
         &config
     );
@@ -369,6 +436,7 @@ int main(void)
     );
 
     remove(test_file);
+    remove(backup_file);
 
     printf(
         "\n====================================\n"

@@ -313,6 +313,86 @@ StorageStatus clear_session_history(
     return STORAGE_SUCCESS;
 }
 
+StorageStatus backup_session_history(
+    const StorageConfig *config,
+    const char *backup_path
+)
+{
+    FILE *source_file;
+    FILE *backup_file;
+    unsigned char buffer[4096];
+    size_t bytes_read;
+
+    if (config == NULL ||
+        config->file_path == NULL ||
+        backup_path == NULL ||
+        backup_path[0] == '\0') {
+        return STORAGE_ERROR_INVALID_ARGUMENT;
+    }
+
+    source_file = fopen(
+        config->file_path,
+        "rb"
+    );
+
+    if (source_file == NULL) {
+        return STORAGE_ERROR_OPEN_FILE;
+    }
+
+    backup_file = fopen(
+        backup_path,
+        "wb"
+    );
+
+    if (backup_file == NULL) {
+        fclose(source_file);
+        return STORAGE_ERROR_OPEN_FILE;
+    }
+
+    while (
+        (bytes_read = fread(
+            buffer,
+            1,
+            sizeof(buffer),
+            source_file
+        )) > 0
+    ) {
+        if (
+            fwrite(
+                buffer,
+                1,
+                bytes_read,
+                backup_file
+            ) != bytes_read
+        ) {
+            fclose(backup_file);
+            fclose(source_file);
+            remove(backup_path);
+            return STORAGE_ERROR_WRITE;
+        }
+    }
+
+    if (ferror(source_file)) {
+        fclose(backup_file);
+        fclose(source_file);
+        remove(backup_path);
+        return STORAGE_ERROR_READ;
+    }
+
+    if (fclose(source_file) != 0) {
+        fclose(backup_file);
+        remove(backup_path);
+        return STORAGE_ERROR_READ;
+    }
+
+    if (fclose(backup_file) != 0) {
+        remove(backup_path);
+        return STORAGE_ERROR_WRITE;
+    }
+
+    return STORAGE_SUCCESS;
+}
+
 const char *storage_status_to_string(
     StorageStatus status
 )

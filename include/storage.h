@@ -50,6 +50,11 @@ StorageStatus clear_session_history(
     const StorageConfig *config
 );
 
+StorageStatus backup_session_history(
+    const StorageConfig *config,
+    const char *backup_path
+);
+
 const char *storage_status_to_string(
     StorageStatus status
 );
