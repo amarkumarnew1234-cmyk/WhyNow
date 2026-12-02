@@ -126,5 +126,5 @@ echo "[TEST] Running reporting tests..."
 echo
 echo "========================================"
 echo "        ALL TEST SUITES PASSED"
-echo "        Total assertions: 153"
+echo "        Total assertions: 161"
 echo "========================================"

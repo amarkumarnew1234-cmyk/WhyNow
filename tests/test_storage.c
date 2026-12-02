@@ -390,6 +390,73 @@ int main(void)
         "session history clears successfully"
     );
 
+    status = restore_session_history(
+        &config,
+        backup_file
+    );
+
+    check_test(
+        status == STORAGE_SUCCESS,
+        "session history restores successfully"
+    );
+
+    loaded_count = 0;
+
+    status = load_sessions(
+        &config,
+        loaded_sessions,
+        4,
+        &loaded_count
+    );
+
+    check_test(
+        status == STORAGE_SUCCESS,
+        "restored history loads successfully"
+    );
+
+    check_test(
+        loaded_count == 1,
+        "restore recovers backed-up session count"
+    );
+
+    check_test(
+        loaded_sessions[0].session_id == 101,
+        "restore recovers backed-up session data"
+    );
+
+    check_test(
+        restore_session_history(
+            NULL,
+            backup_file
+        ) == STORAGE_ERROR_INVALID_ARGUMENT,
+        "restore rejects null storage config"
+    );
+
+    check_test(
+        restore_session_history(
+            &config,
+            ""
+        ) == STORAGE_ERROR_INVALID_ARGUMENT,
+        "restore rejects empty backup path"
+    );
+
+    check_test(
+        restore_session_history(
+            &config,
+            "missing_backup_file.dat"
+        ) == STORAGE_ERROR_NOT_FOUND,
+        "restore reports missing backup file"
+    );
+
+    status = clear_session_history(
+        &config
+    );
+
+    check_test(
+        status == STORAGE_SUCCESS,
+        "history clears again after restore test"
+    );
+
     check_test(
         storage_file_exists(&config) == 1,
         "storage file remains after history clear"
