@@ -1068,6 +1068,109 @@ static void backup_saved_history_interactive(
     }
 }
 
+static void restore_saved_history_interactive(
+    const StorageConfig *storage_config
+)
+{
+    const char *backup_path =
+        "data/sessions.backup.dat";
+
+    StorageConfig backup_config;
+    Session backup_sessions[20];
+    size_t backup_count = 0;
+    char confirmation[32];
+    StorageStatus status;
+
+    if (storage_config == NULL) {
+        return;
+    }
+
+    backup_config.file_path = backup_path;
+
+    if (!storage_file_exists(&backup_config)) {
+        printf(
+            "\nNo history backup is available.\n"
+        );
+
+        printf(
+            "Create a backup before attempting "
+            "a restore.\n"
+        );
+
+        return;
+    }
+
+    status = load_sessions(
+        &backup_config,
+        backup_sessions,
+        20,
+        &backup_count
+    );
+
+    if (status != STORAGE_SUCCESS) {
+        printf(
+            "\nUnable to validate history backup: %s\n",
+            storage_status_to_string(status)
+        );
+        return;
+    }
+
+    printf(
+        "\n========== RESTORE HISTORY ==========\n"
+    );
+
+    printf(
+        "Backup file       : %s\n",
+        backup_path
+    );
+
+    printf(
+        "Sessions in backup: %lu\n",
+        (unsigned long)backup_count
+    );
+
+    printf(
+        "\nWARNING: Restoring will replace "
+        "the current saved session history.\n"
+    );
+
+    read_line(
+        "Type RESTORE to confirm: ",
+        confirmation,
+        sizeof(confirmation)
+    );
+
+    if (strcmp(confirmation, "RESTORE") != 0) {
+        printf(
+            "\nRestore cancelled. "
+            "Current history was not changed.\n"
+        );
+        return;
+    }
+
+    status = restore_session_history(
+        storage_config,
+        backup_path
+    );
+
+    if (status == STORAGE_SUCCESS) {
+        printf(
+            "\nSession history restored "
+            "successfully.\n"
+        );
+
+        printf(
+            "Restored sessions: %lu\n",
+            (unsigned long)backup_count
+        );
+    } else {
+        printf(
+            "\nUnable to restore history: %s\n",
+            storage_status_to_string(status)
+        );
+    }
+}
+
 static void manage_session_history(
     const StorageConfig *storage_config
 )
@@ -1087,6 +1190,7 @@ static void manage_session_history(
         printf("1. Delete Individual Session\n");
         printf("2. Clear All History\n");
         printf("3. Backup History\n");
+        printf("4. Restore History\n");
         printf("0. Back\n");
 
         choice = read_integer(
@@ -1112,6 +1216,12 @@ static void manage_session_history(
                 );
                 break;
 
+            case 4:
+                restore_saved_history_interactive(
+                    storage_config
+                );
+                break;
+
             case 0:
                 managing = 0;
                 break;
@@ -1119,7 +1229,7 @@ static void manage_session_history(
             default:
                 printf(
                     "\nInvalid choice. "
-                    "Please select 0-3.\n"
+                    "Please select 0-4.\n"
                 );
         }
     }
