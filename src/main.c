@@ -1003,6 +1003,71 @@ static void clear_saved_history_interactive(
     }
 }
 
+static void backup_saved_history_interactive(
+    const StorageConfig *storage_config
+)
+{
+    const char *backup_path =
+        "data/sessions.backup.dat";
+
+    Session sessions[20];
+    size_t loaded_count = 0;
+    StorageStatus status;
+
+    if (storage_config == NULL) {
+        return;
+    }
+
+    status = load_sessions(
+        storage_config,
+        sessions,
+        20,
+        &loaded_count
+    );
+
+    if (status != STORAGE_SUCCESS) {
+        printf(
+            "\nUnable to load session history: %s\n",
+            storage_status_to_string(status)
+        );
+        return;
+    }
+
+    if (loaded_count == 0) {
+        printf(
+            "\nNo saved session history is "
+            "available to back up.\n"
+        );
+        return;
+    }
+
+    status = backup_session_history(
+        storage_config,
+        backup_path
+    );
+
+    if (status == STORAGE_SUCCESS) {
+        printf(
+            "\nHistory backup created successfully.\n"
+        );
+
+        printf(
+            "Backup file: %s\n",
+            backup_path
+        );
+
+        printf(
+            "Sessions backed up: %lu\n",
+            (unsigned long)loaded_count
+        );
+    } else {
+        printf(
+            "\nUnable to create history backup: %s\n",
+            storage_status_to_string(status)
+        );
+    }
+}
+
 static void manage_session_history(
     const StorageConfig *storage_config
 )
@@ -1021,6 +1086,7 @@ static void manage_session_history(
 
         printf("1. Delete Individual Session\n");
         printf("2. Clear All History\n");
+        printf("3. Backup History\n");
         printf("0. Back\n");
 
         choice = read_integer(
@@ -1040,6 +1106,12 @@ static void manage_session_history(
                 );
                 break;
 
+            case 3:
+                backup_saved_history_interactive(
+                    storage_config
+                );
+                break;
+
             case 0:
                 managing = 0;
                 break;
@@ -1047,7 +1119,7 @@ static void manage_session_history(
             default:
                 printf(
                     "\nInvalid choice. "
-                    "Please select 0-2.\n"
+                    "Please select 0-3.\n"
                 );
         }
     }
