@@ -8,6 +8,7 @@ INTEGRATION_EXECUTABLE="/tmp/whynow_test_integration"
 INSIGHTS_EXECUTABLE="/tmp/whynow_test_insights"
 STORAGE_EXECUTABLE="/tmp/whynow_test_storage"
 REPORT_EXECUTABLE="/tmp/whynow_test_report"
+EXPORT_EXECUTABLE="/tmp/whynow_test_export"
 
 cleanup()
 {
@@ -18,7 +19,9 @@ cleanup()
         "$INSIGHTS_EXECUTABLE" \
         "$STORAGE_EXECUTABLE" \
         "$REPORT_EXECUTABLE" \
-        "test_sessions_storage.dat"
+        "$EXPORT_EXECUTABLE" \
+        "test_sessions_storage.dat" \
+        "test_history_export.txt"
 }
 
 trap cleanup EXIT
@@ -124,7 +127,23 @@ echo "[TEST] Running reporting tests..."
 "$REPORT_EXECUTABLE"
 
 echo
+echo "[BUILD] Compiling export tests..."
+
+gcc -Wall -Wextra -Wpedantic -Werror \
+    -Iinclude \
+    tests/test_export.c \
+    src/export.c \
+    src/session.c \
+    -o "$EXPORT_EXECUTABLE"
+
+echo "[PASS] Export tests compiled."
+
+echo
+echo "[TEST] Running export tests..."
+"$EXPORT_EXECUTABLE"
+
+echo
 echo "========================================"
 echo "        ALL TEST SUITES PASSED"
-echo "        Total assertions: 161"
+echo "        Total assertions: 173"
 echo "========================================"

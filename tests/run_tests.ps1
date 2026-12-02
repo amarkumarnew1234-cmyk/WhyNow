@@ -10,6 +10,7 @@ $IntegrationExecutable = "test_integration.exe"
 $InsightsExecutable = "test_insights.exe"
 $StorageExecutable = "test_storage.exe"
 $ReportExecutable = "test_report.exe"
+$ExportExecutable = "test_export.exe"
 
 try {
     Write-Host ""
@@ -156,9 +157,33 @@ try {
     }
 
     Write-Host ""
+    Write-Host "[BUILD] Compiling export tests..."
+
+    gcc -Wall -Wextra -Wpedantic -Werror `
+        -Iinclude `
+        tests\test_export.c `
+        src\export.c `
+        src\session.c `
+        -o $ExportExecutable
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "Export test compilation failed."
+    }
+
+    Write-Host "[PASS] Export tests compiled."
+
+    Write-Host ""
+    Write-Host "[TEST] Running export tests..."
+    & ".\$ExportExecutable"
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "Export tests failed."
+    }
+
+    Write-Host ""
     Write-Host "========================================"
     Write-Host "        ALL TEST SUITES PASSED"
-    Write-Host "        Total assertions: 161"
+    Write-Host "        Total assertions: 173"
     Write-Host "========================================"
 
     exit 0
@@ -195,6 +220,10 @@ finally {
 
     if (Test-Path $ReportExecutable) {
         Remove-Item $ReportExecutable
+    }
+
+    if (Test-Path $ExportExecutable) {
+        Remove-Item $ExportExecutable
     }
 
     if (Test-Path "test_sessions_storage.dat") {
