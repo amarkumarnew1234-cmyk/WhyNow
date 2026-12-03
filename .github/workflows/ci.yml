@@ -11,15 +11,15 @@ on:
       - main
 
 jobs:
-  build-and-test:
-    name: Build and Test
+  c-core:
+    name: C Core - Build and Test
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Compile WhyNow application
+      - name: Compile WhyNow C application
         run: |
           gcc -Wall -Wextra -Wpedantic -Werror \
             -Iinclude \
@@ -32,7 +32,80 @@ jobs:
             src/export.c \
             -o whynow
 
-      - name: Run automated test suites
+      - name: Run C automated test suites
         run: |
           chmod +x tests/run_tests.sh
           ./tests/run_tests.sh
+
+  web-application:
+    name: Web App - API and Database Tests
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: web/backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/backend/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm ci
+
+      - name: Verify JavaScript syntax
+        run: |
+          node --check server.js
+          node --check database/database.js
+          node --check ../frontend/app.js
+          node --check tests/api.test.js
+
+      - name: Start WhyNow web server
+        run: |
+          npm start > /tmp/whynow-web.log 2>&1 &
+          echo $! > /tmp/whynow-web.pid
+
+      - name: Wait for API
+        run: |
+          for i in {1..20}; do
+            if curl --fail --silent \
+              http://localhost:3000/api/health \
+              > /dev/null; then
+              echo "WhyNow API is ready."
+              exit 0
+            fi
+
+            sleep 1
+          done
+
+          echo "WhyNow API failed to start."
+          cat /tmp/whynow-web.log
+          exit 1
+
+      - name: Run web API automated tests
+        run: npm test
+
+      - name: Verify SQLite database
+        run: |
+          curl --fail --silent \
+            http://localhost:3000/api/database
+
+          echo
+
+      - name: Verify frontend is served
+        run: |
+          curl --fail --silent \
+            http://localhost:3000/ \
+            | grep -q "WhyNow"
+
+          echo "Frontend verification passed."
+
+      - name: Show server log on failure
+        if: failure()
+        run: cat /tmp/whynow-web.log || true

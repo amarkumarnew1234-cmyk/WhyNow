@@ -21,3 +21,12 @@ logs/*
 # OS files
 .DS_Store
 Thumbs.db
+
+# Node.js web application
+web/backend/node_modules/
+web/backend/.env
+
+# WhyNow SQLite runtime database
+web/backend/database/*.db
+web/backend/database/*.db-shm
+web/backend/database/*.db-wal
