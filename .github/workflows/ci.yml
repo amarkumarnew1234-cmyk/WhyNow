@@ -29,6 +29,7 @@ jobs:
             src/insights.c \
             src/storage.c \
             src/report.c \
+            src/export.c \
             -o whynow
 
       - name: Run automated test suites

@@ -695,12 +695,7 @@ static void display_session_history(
         const Session *session = &sessions[index];
 
         printf(
-            "\nSession %lu\n",
-            (unsigned long)(index + 1)
-        );
-
-        printf(
-            "Session ID       : %d\n",
+            "\nSession ID       : %d\n",
             session->session_id
         );
 
