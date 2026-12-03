@@ -30,6 +30,9 @@ int main(void)
     const char *test_file =
         "test_sessions_storage.dat";
 
+    const char *backup_file =
+        "test_sessions_backup.dat";
+
     StorageConfig config;
     StorageConfig invalid_config;
 
@@ -42,6 +45,8 @@ int main(void)
     size_t limited_count = 0;
 
     StorageStatus status;
+    int deleted_session_found = 0;
+    size_t index;
 
     printf(
         "====================================\n"
@@ -50,6 +55,7 @@ int main(void)
     );
 
     remove(test_file);
+    remove(backup_file);
 
     initialize_storage_config(&config);
 
@@ -95,6 +101,7 @@ int main(void)
         "Prepare DAA",
         sizeof(first_session.goal) - 1
     );
+
     first_session.goal[
         sizeof(first_session.goal) - 1
     ] = '\0';
@@ -121,6 +128,7 @@ int main(void)
         "Complete DevOps project",
         sizeof(second_session.goal) - 1
     );
+
     second_session.goal[
         sizeof(second_session.goal) - 1
     ] = '\0';
@@ -237,7 +245,265 @@ int main(void)
         "storage success status has readable text"
     );
 
+    status = delete_session(
+        &config,
+        102
+    );
+
+    check_test(
+        status == STORAGE_SUCCESS,
+        "existing session deletes successfully"
+    );
+
+    loaded_count = 0;
+
+    status = load_sessions(
+        &config,
+        loaded_sessions,
+        4,
+        &loaded_count
+    );
+
+    check_test(
+        status == STORAGE_SUCCESS,
+        "storage remains readable after deletion"
+    );
+
+    check_test(
+        loaded_count == 1,
+        "one session remains after deletion"
+    );
+
+    check_test(
+        loaded_sessions[0].session_id == 101,
+        "remaining session is preserved after deletion"
+    );
+
+    deleted_session_found = 0;
+
+    for (index = 0; index < loaded_count; index++) {
+        if (loaded_sessions[index].session_id == 102) {
+            deleted_session_found = 1;
+        }
+    }
+
+    check_test(
+        deleted_session_found == 0,
+        "deleted session is absent from storage"
+    );
+
+    check_test(
+        delete_session(
+            &config,
+            999
+        ) == STORAGE_ERROR_NOT_FOUND,
+        "delete reports missing session ID"
+    );
+
+    check_test(
+        delete_session(
+            &config,
+            0
+        ) == STORAGE_ERROR_INVALID_ARGUMENT,
+        "delete rejects invalid session ID"
+    );
+
+    check_test(
+        strcmp(
+            storage_status_to_string(
+                STORAGE_ERROR_NOT_FOUND
+            ),
+            "Session not found"
+        ) == 0,
+        "not-found status has readable text"
+    );
+
+    status = backup_session_history(
+        &config,
+        backup_file
+    );
+
+    check_test(
+        status == STORAGE_SUCCESS,
+        "session history backup succeeds"
+    );
+
+    {
+        StorageConfig backup_config;
+        Session backup_sessions[4];
+        size_t backup_count = 0;
+
+        backup_config.file_path = backup_file;
+
+        check_test(
+            storage_file_exists(
+                &backup_config
+            ) == 1,
+            "backup file is created"
+        );
+
+        status = load_sessions(
+            &backup_config,
+            backup_sessions,
+            4,
+            &backup_count
+        );
+
+        check_test(
+            status == STORAGE_SUCCESS,
+            "backup file loads successfully"
+        );
+
+        check_test(
+            backup_count == 1,
+            "backup preserves session count"
+        );
+
+        check_test(
+            backup_sessions[0].session_id == 101,
+            "backup preserves session data"
+        );
+    }
+
+    check_test(
+        backup_session_history(
+            NULL,
+            backup_file
+        ) == STORAGE_ERROR_INVALID_ARGUMENT,
+        "backup rejects null storage config"
+    );
+
+    check_test(
+        backup_session_history(
+            &config,
+            ""
+        ) == STORAGE_ERROR_INVALID_ARGUMENT,
+        "backup rejects empty backup path"
+    );
+
+    status = clear_session_history(
+        &config
+    );
+
+    check_test(
+        status == STORAGE_SUCCESS,
+        "session history clears successfully"
+    );
+
+    status = restore_session_history(
+        &config,
+        backup_file
+    );
+
+    check_test(
+        status == STORAGE_SUCCESS,
+        "session history restores successfully"
+    );
+
+    loaded_count = 0;
+
+    status = load_sessions(
+        &config,
+        loaded_sessions,
+        4,
+        &loaded_count
+    );
+
+    check_test(
+        status == STORAGE_SUCCESS,
+        "restored history loads successfully"
+    );
+
+    check_test(
+        loaded_count == 1,
+        "restore recovers backed-up session count"
+    );
+
+    check_test(
+        loaded_sessions[0].session_id == 101,
+        "restore recovers backed-up session data"
+    );
+
+    check_test(
+        restore_session_history(
+            NULL,
+            backup_file
+        ) == STORAGE_ERROR_INVALID_ARGUMENT,
+        "restore rejects null storage config"
+    );
+
+    check_test(
+        restore_session_history(
+            &config,
+            ""
+        ) == STORAGE_ERROR_INVALID_ARGUMENT,
+        "restore rejects empty backup path"
+    );
+
+    check_test(
+        restore_session_history(
+            &config,
+            "missing_backup_file.dat"
+        ) == STORAGE_ERROR_NOT_FOUND,
+        "restore reports missing backup file"
+    );
+
+    status = clear_session_history(
+        &config
+    );
+
+    check_test(
+        status == STORAGE_SUCCESS,
+        "history clears again after restore test"
+    );
+
+    check_test(
+        storage_file_exists(&config) == 1,
+        "storage file remains after history clear"
+    );
+
+    loaded_count = 99;
+
+    status = load_sessions(
+        &config,
+        loaded_sessions,
+        4,
+        &loaded_count
+    );
+
+    check_test(
+        status == STORAGE_SUCCESS,
+        "cleared storage remains readable"
+    );
+
+    check_test(
+        loaded_count == 0,
+        "cleared storage contains zero sessions"
+    );
+
+    check_test(
+        clear_session_history(
+            &config
+        ) == STORAGE_SUCCESS,
+        "clearing empty history succeeds"
+    );
+
+    check_test(
+        clear_session_history(
+            NULL
+        ) == STORAGE_ERROR_INVALID_ARGUMENT,
+        "clear rejects null storage config"
+    );
+
+    check_test(
+        clear_session_history(
+            &invalid_config
+        ) == STORAGE_ERROR_INVALID_ARGUMENT,
+        "clear rejects null file path"
+    );
+
     remove(test_file);
+    remove(backup_file);
 
     printf(
         "\n====================================\n"

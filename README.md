@@ -94,6 +94,10 @@ The storage module supports:
 - Storage file detection and creation
 - Session saving
 - Session loading
+- Individual session deletion
+- Complete history clearing
+- Session history backup
+- Session history restore
 - Capacity handling
 - Invalid argument handling
 - Human-readable storage status messages
@@ -132,6 +136,22 @@ WhyNow aggregates persisted sessions into a historical behaviour report containi
 
 This provides long-term behavioural awareness across multiple sessions.
 
+### History Management
+
+WhyNow provides dedicated controls for managing persisted session history.
+
+The history management interface supports:
+
+- Deleting an individual session by session ID
+- Clearing all saved session history
+- Creating a binary recovery backup
+- Restoring session history from the backup
+- Exporting saved history to a human-readable text report
+
+Destructive operations use explicit confirmation prompts to reduce accidental data loss.
+
+Runtime history, backup and export files are excluded from Git tracking.
+
 ---
 
 ## Application Menu
@@ -146,8 +166,20 @@ The command-line interface currently provides:
 5. View Session History
 6. View Behaviour Insights
 7. View Historical Report
-8. About & Privacy
+8. Manage History
+9. About & Privacy
 0. Exit
+```
+
+The **Manage History** submenu provides:
+
+```text
+1. Delete Individual Session
+2. Clear All History
+3. Backup History
+4. Restore History
+5. Export History
+0. Back
 ```
 
 ---
@@ -212,6 +244,7 @@ WhyNow/
 |
 |-- include/
 |   |-- activity.h
+|   |-- export.h
 |   |-- insights.h
 |   |-- report.h
 |   |-- session.h
@@ -220,6 +253,7 @@ WhyNow/
 |
 |-- src/
 |   |-- activity.c
+|   |-- export.c
 |   |-- insights.c
 |   |-- main.c
 |   |-- report.c
@@ -230,6 +264,7 @@ WhyNow/
 |   |-- run_tests.ps1
 |   |-- run_tests.sh
 |   |-- test_activity.c
+|   |-- test_export.c
 |   |-- test_insights.c
 |   |-- test_integration.c
 |   |-- test_report.c
@@ -249,8 +284,9 @@ WhyNow/
 | `session` | Session initialization, lifecycle and intent alignment |
 | `activity` | Activity tracking, classification and context |
 | `insights` | Behaviour analysis for individual sessions |
-| `storage` | Persistent saving and loading of sessions |
+| `storage` | Persistent save/load, deletion, clearing, backup and restore |
 | `report` | Historical analytics across stored sessions |
+| `export` | Human-readable session history export |
 | `main` | Command-line interface and module integration |
 
 ---
@@ -277,6 +313,7 @@ src/activity.c \
 src/insights.c \
 src/storage.c \
 src/report.c \
+src/export.c \
 -o whynow
 ```
 
@@ -299,6 +336,7 @@ src/activity.c `
 src/insights.c `
 src/storage.c `
 src/report.c `
+src/export.c `
 -o whynow.exe
 ```
 
@@ -335,15 +373,16 @@ powershell -ExecutionPolicy Bypass -File .\tests\run_tests.ps1
 | Activity | 25 | PASS |
 | Integration | 24 | PASS |
 | Behaviour Insights | 20 | PASS |
-| Storage | 19 | PASS |
+| Storage | 49 | PASS |
 | Historical Reporting | 28 | PASS |
-| **Total** | **131** | **PASS** |
+| Export | 12 | PASS |
+| **Total** | **173** | **PASS** |
 
 Current automated validation result:
 
 ```text
 ALL TEST SUITES PASSED
-Total assertions: 131
+Total assertions: 173
 ```
 
 Application and test builds use strict compiler flags:
@@ -454,6 +493,14 @@ User-provided information may include:
 
 Persistent runtime data is kept separate from tracked source code.
 
+The `data/` directory may contain:
+
+- `sessions.dat` - persistent binary session history
+- `sessions.backup.dat` - binary recovery backup
+- `session_history.txt` - human-readable exported history
+
+These generated runtime files are excluded from Git tracking.
+
 WhyNow is designed to provide **non-judgmental behavioural awareness** rather than productivity scoring.
 
 ---
@@ -481,10 +528,13 @@ Behaviour Insights             PASS
 Persistent Storage             PASS
 Session History                PASS
 Historical Reporting           PASS
+History Management             PASS
+Backup and Restore             PASS
+History Export                 PASS
 Integration Testing            PASS
 Strict Application Build       PASS
 GitHub Actions CI              PASS
-Automated Assertions           131/131 PASS
+Automated Assertions           173/173 PASS
 ```
 
 The project is currently in the **documentation, repository polish and final release preparation phase**.
@@ -495,16 +545,22 @@ The project is currently in the **documentation, repository polish and final rel
 
 Possible future extensions include:
 
-- Improved interactive CLI experience
+- SQLite-based database management
+- Structured relational data storage and migrations
+- Backend service and REST API
+- Web-based frontend dashboard
+- User authentication and authorization
 - Configurable storage capacity
 - Date-based historical report filtering
 - More detailed behavioural trend analysis
-- Exportable reports
 - Data visualization
-- Additional privacy controls
+- Additional privacy and security controls
 - Configurable user preferences
 - Additional integration and end-to-end tests
-- Graphical or web-based interface
+- Docker containerization
+- Continuous deployment
+- Cloud deployment and monitoring
+- Optional automatic activity tracking
 
 ---
 
@@ -518,6 +574,9 @@ The project demonstrates:
 - Automated testing
 - Integration testing
 - Persistent storage
+- Session history management
+- Backup and restore
+- Human-readable data export
 - Behaviour analytics
 - Historical reporting
 - Git-based collaboration

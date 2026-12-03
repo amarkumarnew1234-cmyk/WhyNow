@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>WhyNow | Digital Behaviour Awareness</title>
+
+    <link
+        rel="stylesheet"
+        href="styles.css"
+    >
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">W</div>
+
+            <div>
+                <h1>WhyNow</h1>
+                <p>Behaviour Awareness</p>
+            </div>
+        </div>
+
+        <nav class="navigation">
+
+            <button
+                class="nav-item active"
+                data-section="dashboard"
+            >
+                <span>◫</span>
+                Dashboard
+            </button>
+
+            <button
+                class="nav-item"
+                data-section="sessions"
+            >
+                <span>◷</span>
+                Sessions
+            </button>
+
+            <button
+                class="nav-item"
+                data-section="insights"
+            >
+                <span>◉</span>
+                Insights
+            </button>
+
+            <button
+                class="nav-item"
+                data-section="reports"
+            >
+                <span>▤</span>
+                Reports
+            </button>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="privacy-badge">
+                <span>●</span>
+                Privacy-first prototype
+            </div>
+
+            <p>
+                Understand digital behaviour without
+                judgment or productivity scoring.
+            </p>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <p class="eyebrow">
+                    DIGITAL BEHAVIOUR AWARENESS
+                </p>
+
+                <h2 id="pageTitle">
+                    Dashboard
+                </h2>
+            </div>
+
+            <div class="topbar-actions">
+
+                <div
+                    class="api-status"
+                    id="apiStatus"
+                >
+                    <span class="status-dot"></span>
+                    Checking API
+                </div>
+
+                <button
+                    class="primary-button"
+                    id="newSessionButton"
+                >
+                    + New Session
+                </button>
+
+            </div>
+
+        </header>
+
+        <!-- DASHBOARD -->
+
+        <section
+            class="page-section active-section"
+            id="dashboardSection"
+        >
+
+            <div class="hero-card">
+
+                <div>
+                    <p class="eyebrow">
+                        YOUR DIGITAL INTENTION
+                    </p>
+
+                    <h3>
+                        Pause. Notice. Understand.
+                    </h3>
+
+                    <p class="hero-copy">
+                        WhyNow compares what you intended
+                        to do with what you actually did,
+                        helping you understand patterns
+                        without judging them.
+                    </p>
+                </div>
+
+                <div class="hero-score">
+
+                    <span id="heroAlignment">
+                        0%
+                    </span>
+
+                    <small>
+                        Average alignment
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div class="metrics-grid">
+
+                <article class="metric-card">
+                    <div class="metric-label">
+                        Total Sessions
+                    </div>
+
+                    <strong id="totalSessions">
+                        0
+                    </strong>
+
+                    <p>
+                        Recorded sessions
+                    </p>
+                </article>
+
+                <article class="metric-card">
+                    <div class="metric-label">
+                        Activities
+                    </div>
+
+                    <strong id="totalActivities">
+                        0
+                    </strong>
+
+                    <p>
+                        Tracked activities
+                    </p>
+                </article>
+
+                <article class="metric-card">
+                    <div class="metric-label">
+                        Alignment
+                    </div>
+
+                    <strong id="averageAlignment">
+                        0%
+                    </strong>
+
+                    <p>
+                        Average intent alignment
+                    </p>
+                </article>
+
+                <article class="metric-card">
+                    <div class="metric-label">
+                        Drift Events
+                    </div>
+
+                    <strong id="totalDrifts">
+                        0
+                    </strong>
+
+                    <p>
+                        Unplanned distractions
+                    </p>
+                </article>
+
+            </div>
+
+            <div class="content-grid">
+
+                <article class="panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <p class="eyebrow">
+                                BEHAVIOUR
+                            </p>
+
+                            <h3>
+                                Behaviour Overview
+                            </h3>
+                        </div>
+                    </div>
+
+                    <div class="behaviour-row">
+                        <div class="behaviour-label">
+                            <span>Aligned</span>
+                            <strong id="alignedPercent">
+                                0%
+                            </strong>
+                        </div>
+
+                        <div class="progress-track">
+                            <div
+                                class="progress-bar aligned"
+                                id="alignedBar"
+                            ></div>
+                        </div>
+                    </div>
+
+                    <div class="behaviour-row">
+                        <div class="behaviour-label">
+                            <span>Contextual</span>
+                            <strong id="contextualPercent">
+                                0%
+                            </strong>
+                        </div>
+
+                        <div class="progress-track">
+                            <div
+                                class="progress-bar contextual"
+                                id="contextualBar"
+                            ></div>
+                        </div>
+                    </div>
+
+                    <div class="behaviour-row">
+                        <div class="behaviour-label">
+                            <span>Intent Change</span>
+                            <strong id="intentPercent">
+                                0%
+                            </strong>
+                        </div>
+
+                        <div class="progress-track">
+                            <div
+                                class="progress-bar intent"
+                                id="intentBar"
+                            ></div>
+                        </div>
+                    </div>
+
+                    <div class="behaviour-row">
+                        <div class="behaviour-label">
+                            <span>Drift</span>
+                            <strong id="driftPercent">
+                                0%
+                            </strong>
+                        </div>
+
+                        <div class="progress-track">
+                            <div
+                                class="progress-bar drift"
+                                id="driftBar"
+                            ></div>
+                        </div>
+                    </div>
+
+                </article>
+
+                <article class="panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <p class="eyebrow">
+                                RECENT
+                            </p>
+
+                            <h3>
+                                Recent Sessions
+                            </h3>
+                        </div>
+
+                        <button
+                            class="text-button"
+                            data-go="sessions"
+                        >
+                            View all
+                        </button>
+                    </div>
+
+                    <div
+                        class="recent-list"
+                        id="recentSessions"
+                    >
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- SESSIONS -->
+
+        <section
+            class="page-section"
+            id="sessionsSection"
+        >
+
+            <div class="section-heading">
+
+                <div>
+                    <p class="eyebrow">
+                        SESSION HISTORY
+                    </p>
+
+                    <h3>
+                        Your recorded sessions
+                    </h3>
+                </div>
+
+                <button
+                    class="primary-button"
+                    id="newSessionButtonTwo"
+                >
+                    + Start Session
+                </button>
+
+            </div>
+
+            <div
+                class="session-grid"
+                id="sessionGrid"
+            >
+            </div>
+
+        </section>
+
+        <!-- INSIGHTS -->
+
+        <section
+            class="page-section"
+            id="insightsSection"
+        >
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">
+                        PATTERN ANALYSIS
+                    </p>
+
+                    <h3>
+                        Behaviour Insights
+                    </h3>
+                </div>
+            </div>
+
+            <div class="insight-grid">
+
+                <article class="insight-card aligned-card">
+                    <span>Aligned</span>
+                    <strong id="insightAligned">0%</strong>
+                    <p>
+                        Activities matching your intention.
+                    </p>
+                </article>
+
+                <article class="insight-card contextual-card">
+                    <span>Contextual</span>
+                    <strong id="insightContextual">0%</strong>
+                    <p>
+                        Supporting activities outside the
+                        exact intent category.
+                    </p>
+                </article>
+
+                <article class="insight-card intent-card">
+                    <span>Intent Change</span>
+                    <strong id="insightIntent">0%</strong>
+                    <p>
+                        Conscious changes in purpose.
+                    </p>
+                </article>
+
+                <article class="insight-card drift-card">
+                    <span>Drift</span>
+                    <strong id="insightDrift">0%</strong>
+                    <p>
+                        Unplanned movement away from intent.
+                    </p>
+                </article>
+
+            </div>
+
+            <article class="panel explanation-panel">
+
+                <p class="eyebrow">
+                    WHY IT MATTERS
+                </p>
+
+                <h3>
+                    Awareness, not judgment.
+                </h3>
+
+                <p>
+                    WhyNow does not label entertainment as
+                    bad or study as automatically good.
+                    Classification depends on the intention
+                    selected by the user at the beginning
+                    of a session.
+                </p>
+
+            </article>
+
+        </section>
+
+        <!-- REPORTS -->
+
+        <section
+            class="page-section"
+            id="reportsSection"
+        >
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">
+                        HISTORICAL ANALYTICS
+                    </p>
+
+                    <h3>
+                        Historical Report
+                    </h3>
+                </div>
+            </div>
+
+            <div class="report-grid">
+
+                <article class="report-card">
+                    <span>Total Sessions</span>
+                    <strong id="reportSessions">0</strong>
+                </article>
+
+                <article class="report-card">
+                    <span>Total Tracked Time</span>
+                    <strong id="reportDuration">0s</strong>
+                </article>
+
+                <article class="report-card">
+                    <span>Average Alignment</span>
+                    <strong id="reportAverage">0%</strong>
+                </article>
+
+                <article class="report-card">
+                    <span>Highest Alignment</span>
+                    <strong id="reportHighest">0%</strong>
+                </article>
+
+                <article class="report-card">
+                    <span>Lowest Alignment</span>
+                    <strong id="reportLowest">0%</strong>
+                </article>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- NEW SESSION MODAL -->
+
+<div
+    class="modal-backdrop"
+    id="sessionModal"
+>
+
+    <div class="modal">
+
+        <div class="modal-header">
+
+            <div>
+                <p class="eyebrow">
+                    NEW SESSION
+                </p>
+
+                <h3>
+                    What do you intend to do?
+                </h3>
+            </div>
+
+            <button
+                class="close-button"
+                id="closeModal"
+            >
+                ×
+            </button>
+
+        </div>
+
+        <form id="sessionForm">
+
+            <label>
+                Intention
+
+                <select
+                    id="intentInput"
+                    required
+                >
+                    <option value="">
+                        Select intention
+                    </option>
+
+                    <option>Study</option>
+                    <option>Work</option>
+                    <option>Communication</option>
+                    <option>Entertainment</option>
+                    <option>Personal Task</option>
+                    <option>No Specific Purpose</option>
+                </select>
+            </label>
+
+            <label>
+                Device
+
+                <select
+                    id="deviceInput"
+                    required
+                >
+                    <option value="">
+                        Select device
+                    </option>
+
+                    <option>Phone</option>
+                    <option>Laptop</option>
+                    <option>Tablet</option>
+                    <option>Other</option>
+                </select>
+            </label>
+
+            <label>
+                Specific goal
+
+                <input
+                    id="goalInput"
+                    type="text"
+                    placeholder="Example: Prepare DAA notes"
+                >
+            </label>
+
+            <label>
+                Expected duration (minutes)
+
+                <input
+                    id="durationInput"
+                    type="number"
+                    min="0"
+                    value="30"
+                >
+            </label>
+
+            <button
+                class="primary-button full-button"
+                type="submit"
+            >
+                Start Session
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div
+    class="toast"
+    id="toast"
+></div>
+
+<script src="app.js"></script>
+
+</body>
+</html>
