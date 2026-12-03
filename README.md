@@ -537,7 +537,39 @@ GitHub Actions CI              PASS
 Automated Assertions           173/173 PASS
 ```
 
-The project is currently in the **documentation, repository polish and final release preparation phase**.
+WhyNow has evolved from its original C command-line prototype into a deployed full-stack web application while preserving the validated C core.
+
+The current implementation includes:
+
+- Modular C core application
+- Responsive HTML/CSS/JavaScript frontend
+- Node.js and Express REST API backend
+- SQLite database persistence
+- Session creation and deletion through the web interface
+- Behaviour insights and historical reports
+- Automated C test suites with 173 assertions
+- Automated web API and database tests
+- GitHub Actions continuous integration
+- Live cloud deployment on Render
+
+### Live Web Application
+
+**Deployment:** https://whynow-mbac.onrender.com
+
+The deployed application serves the frontend, REST API and SQLite-backed application from a single web service.
+
+Useful API endpoints:
+
+```text
+GET    /api/health
+GET    /api/database
+GET    /api/sessions
+POST   /api/sessions
+GET    /api/dashboard
+GET    /api/insights
+GET    /api/reports
+DELETE /api/sessions/:id
+```
 
 ---
 
@@ -545,10 +577,7 @@ The project is currently in the **documentation, repository polish and final rel
 
 Possible future extensions include:
 
-- SQLite-based database management
-- Structured relational data storage and migrations
-- Backend service and REST API
-- Web-based frontend dashboard
+- Structured database migrations and schema versioning
 - User authentication and authorization
 - Configurable storage capacity
 - Date-based historical report filtering
@@ -558,8 +587,8 @@ Possible future extensions include:
 - Configurable user preferences
 - Additional integration and end-to-end tests
 - Docker containerization
-- Continuous deployment
-- Cloud deployment and monitoring
+- Automated deployment workflow improvements
+- Production monitoring and observability
 - Optional automatic activity tracking
 
 ---
@@ -584,6 +613,12 @@ The project demonstrates:
 - Pull request reviews
 - Continuous Integration with GitHub Actions
 - Cross-platform validation
+- Responsive web frontend development
+- REST API backend development
+- SQLite database integration
+- Full-stack frontend/backend integration
+- Automated API testing
+- Cloud deployment with Render
 
 ---
 
